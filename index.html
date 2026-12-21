@@ -11,7 +11,7 @@
     <script src="/localsite/js/event.js"></script>
     <script>
         (() => {
-            const DEFAULT_EVENT_ID = 'shipV3';
+            const DEFAULT_EVENT_ID = 'starship16'; // Flight 12 and its 4 videos remain in events/shipV3.yaml (#event=shipV3)
             const origin = window.location.origin || '';
             const hostname = window.location.hostname || '';
             const useNautProfile = hostname.includes('dream') || origin.includes('localhost:8887');
@@ -1637,10 +1637,10 @@
         const AU_KM = 149597870.7;
         const MS_PER_DAY = 86400000;
         const JD_J2000 = 2451545.0;
-        // Defaults match shipV3 (the default event) so any brief leak before the
+        // Defaults match starship16 (the default event) so any brief leak before the
         // event spec finishes loading shows the right launch date / duration.
-        let LAUNCH_TIME = Date.UTC(2026, 4, 19, 22, 30, 0);
-        let MISSION_DURATION_MS = 65 * 60 * 1000;
+        let LAUNCH_TIME = Date.UTC(2026, 11, 21, 21, 14, 0);
+        let MISSION_DURATION_MS = (22 * 60 + 32) * 60 * 1000;
         let MISSION_DAYS = MISSION_DURATION_MS / MS_PER_DAY;
 
         // Real scale for bodies — only Orion is exaggerated

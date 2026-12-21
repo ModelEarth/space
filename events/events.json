@@ -1,6 +1,7 @@
 {
-  "defaultEventId": "shipV3",
+  "defaultEventId": "starship16",
   "events": [
+    { "id": "starship16",  "label": "Starship Flight 16", "specFile": "starship16.yaml"    },
     { "id": "shipV3",      "label": "Starship V3",        "specFile": "shipV3.yaml"        },
     { "id": "starman2018",  "label": "Starman 2018",      "specFile": "starman2018.config" },
     { "id": "orion2026",   "label": "Orion 2026",         "specFile": "orion2026.yaml"     },

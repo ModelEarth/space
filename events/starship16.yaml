@@ -1,0 +1,64 @@
+id: starship16
+label: Starship Flight 16
+kind: earth-orbit
+vehicle: sphere
+vehicle_label: STARSHIP
+object_name: starship
+follow_label: Follow Starship
+mission_name: STARSHIP FLIGHT 16
+browser_title: Starship Flight 16 — Flight Tracker
+overview_label: Mission Overview
+overview_view: earth
+# Dec 21, 2026 live streams: NASASpaceflight, Everyday Astronaut, Spaceflight Now, What about it!?
+video_youtube_id: Mx-Z-yyhORk,fMIxeBzASrA,7A95TdC6PCg,yTaiv66Sm5k
+# Liftoff about 21:14 UTC after a hold at T-1:00, read from the live stream clocks (within about 30 seconds).
+launch_time: 2026-12-21T21:14:00Z
+count_time: 2026-12-21T21:13:48Z
+start_date: 2026-12-21T21:14:00Z
+end_date: 2026-12-22T19:46:00Z
+launch_window:
+  local_time_label: "3:14 PM CST"
+  window_minutes: 75
+launch_site_timezone: "America/Chicago"
+default_secondary_distance: moon
+solar_start_date: 2026-12-21T21:14:00Z
+initial_view: earth
+path_color: '#88ccff'
+play_speed: 1200
+phase_labels: [Terminal Countdown, Launch + Deploy, Coast T+4h, Coast T+7h, Coast T+11h, Coast T+15h, Return + Catch]
+marker_orb:
+  scale: 0.00072
+  opacity: 0.11875
+  depth_write: false
+  side: front
+  render_order: 2
+  label_scale: 1
+  label_offset_y: 0.22
+  model_label_scale: 0.22
+  model_label_offset_y: 0.08
+follow_camera:
+  distance: 0.0004
+  height: 0.00007
+  look_ahead: 0.0012
+  target_height: 0.00002
+  object_scale_multiplier: 1
+follow_speed: 10
+focus_cameras:
+  earth:
+    position_offset: [0, 1.6, 4.5]
+    target_offset: [0, 0, 0]
+initial_camera:
+  relative: true
+  anchor_body: Earth
+  position: [0, 1.6, 4.5]
+  target: [0, 0, 0]
+# Approximate orbit, not tracking data: about 275 km, over Starbase at liftoff, heading slightly
+# southeast. The 27 degree inclination is an estimate. It is stored as 153 (180 - 27) because the
+# scene mirrors TLE orbits relative to Earth's rotation. The node assumes Earth's rotation is 0 at
+# liftoff, which is how the scene starts.
+tle_path: paths/starship-flight16.tle
+earth_orbit:
+  # Same as the orbit altitude, so the coast orbit does not decay
+  reentry_altitude_km: 275
+  sample_count: 960
+  visual_sample_count: 160
