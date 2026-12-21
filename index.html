@@ -980,6 +980,66 @@
             font-variant-numeric: tabular-nums;
             text-shadow: 0 0 60px rgba(0, 0, 0, 0.85), 0 0 28px rgba(120, 180, 255, 0.45);
         }
+        .countdown-toggle { cursor: pointer; }
+        .flight-switcher {
+            position: absolute;
+            top: 0;
+            left: 100%;
+            margin-left: 10px;
+        }
+        .flight-switcher-btn,
+        .flight-switcher-item {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(34, 34, 34, 0.75);
+            border: 1px solid rgba(255,255,255,0.25);
+            color: rgba(255,255,255,0.85);
+            font: 700 14px 'Inter', sans-serif;
+            cursor: pointer;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s, color 0.15s;
+        }
+        .flight-switcher-btn:hover,
+        .flight-switcher-item:hover { background: rgba(70,70,70,0.95); color: #fff; }
+        .flight-switcher-btn svg { width: 16px; height: 16px; display: block; }
+        .flight-switcher-menu {
+            position: absolute;
+            top: 44px;
+            left: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .flight-switcher-menu[hidden] { display: none; }
+        /* Narrow layout: open in a row above the icon, clear of the telemetry cards */
+        #spaceTracker:has(#telemetry.is-narrow) .flight-switcher-menu {
+            top: -44px;
+            left: auto;
+            right: 0;
+            flex-direction: row;
+        }
+        .flight-switcher-item.active {
+            background: rgba(110,198,255,0.25);
+            border-color: #6ec6ff;
+            color: #fff;
+        }
+        #launch-info {
+            margin-top: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            line-height: 1.4;
+            letter-spacing: 0.3px;
+            color: rgba(255,255,255,0.78);
+            white-space: pre-line;
+            /* Wrap to the mission name's width instead of widening the card */
+            width: 0;
+            min-width: 100%;
+        }
+        #launch-info:empty { display: none; }
         .countdown-label {
             margin-top: 12px;
             font-size: 14px;
@@ -1264,9 +1324,20 @@
     <button class="hint-btn" id="btn-restart-overlay" onclick="restartCurrentEvent()">Restart</button>
     <button class="hint-btn" id="btn-close-up-overlay" onclick="focusCloseUp()">Zoom to Mission</button>
 
-    <div id="countdown-overlay" class="countdown-overlay" aria-hidden="true" onclick="togglePlayback()" role="button" tabindex="-1" title="Start/stop countdown">
-        <div class="countdown-number" id="countdown-number">10</div>
-        <div class="countdown-label">Terminal Countdown</div>
+    <div id="countdown-overlay" class="countdown-overlay">
+        <div class="countdown-toggle" aria-hidden="true" onclick="togglePlayback()" role="button" tabindex="-1" title="Start/stop countdown">
+            <div class="countdown-number" id="countdown-number">16</div>
+            <div class="countdown-label">Terminal Countdown</div>
+        </div>
+        <div class="flight-switcher" id="flight-switcher" hidden>
+            <button class="flight-switcher-btn" id="flight-switcher-btn" type="button" onclick="toggleFlightMenu()"
+                    aria-label="Change flight number" title="Change flight" aria-expanded="false" aria-controls="flight-switcher-menu">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4.5 6L8 2.5 11.5 6M4.5 10L8 13.5 11.5 10"/>
+                </svg>
+            </button>
+            <div class="flight-switcher-menu" id="flight-switcher-menu" hidden></div>
+        </div>
     </div>
 
     <div id="canvas-container"></div>
@@ -1287,6 +1358,8 @@
                     }
                 }
             });
+            // Launch and landing lines, filled from launch_info and landing_info in the event config.
+            document.getElementById('met-counter-row')?.insertAdjacentHTML('afterend', '<div id="launch-info"></div>');
         }
     </script>
 
@@ -1739,6 +1812,9 @@
         let currentEventEarthOrbit = null;
         let currentEventLaunchWindow = null;
         let currentEventCountTimeMs = null;
+        let currentEventCountdownRate = 1;
+        let currentEventLaunchInfo = '';
+        let currentEventLandingInfo = '';
         let currentEventFlightPath = null;
         let currentEventLaunchSiteTimezone = '';
         let launchSiteTimeFormatter = null;
@@ -3775,6 +3851,9 @@
                 } : null,
                 launchSiteTimezone: `${spec.launch_site_timezone || ''}`.trim(),
                 countTimeMs: parseEventDateMs(spec.count_time, null),
+                countdownRate: Number(spec.countdown_rate) > 0 ? Number(spec.countdown_rate) : 1,
+                launchInfo: `${spec.launch_info || ''}`.trim(),
+                landingInfo: `${spec.landing_info || ''}`.trim(),
                 defaultSecondaryDistance: `${spec.default_secondary_distance || 'moon'}`.trim().toLowerCase(),
                 flightPath: (() => {
                     const fp = spec.flight_path;
@@ -5211,6 +5290,57 @@
             grid.classList.add('has-active');
         });
 
+        // Flight switcher beside the countdown number. Lists every event in events.json that has
+        // a "flight" number, latest first.
+        const FLIGHT_EVENTS = _eventsArr
+            .filter((e) => Number.isFinite(e.flight))
+            .sort((a, b) => b.flight - a.flight);
+
+        function setFlightMenuOpen(open) {
+            const menu = document.getElementById('flight-switcher-menu');
+            if (!menu) return;
+            menu.hidden = !open;
+            document.getElementById('flight-switcher-btn').setAttribute('aria-expanded', String(open));
+        }
+
+        function renderFlightSwitcher() {
+            const switcher = document.getElementById('flight-switcher');
+            const menu = document.getElementById('flight-switcher-menu');
+            if (!switcher || !menu) return;
+            switcher.hidden = !FLIGHT_EVENTS.some((e) => e.id === currentEventId);
+            menu.replaceChildren(...FLIGHT_EVENTS.map((e) => {
+                const item = document.createElement('button');
+                const active = e.id === currentEventId;
+                item.type = 'button';
+                item.className = `flight-switcher-item${active ? ' active' : ''}`;
+                item.textContent = String(e.flight);
+                item.title = `Flight ${e.flight}`;
+                item.setAttribute('aria-label', `Flight ${e.flight}`);
+                if (active) item.setAttribute('aria-current', 'true');
+                item.addEventListener('click', () => selectFlight(e.id));
+                return item;
+            }));
+            setFlightMenuOpen(false);
+        }
+
+        async function selectFlight(eventId) {
+            setFlightMenuOpen(false);
+            if (eventId === currentEventId) return;
+            // Clear playback so the chosen flight starts at its own countdown number.
+            window.resetRealTime();
+            await window.onEventChange(eventId);
+        }
+
+        window.toggleFlightMenu = () => {
+            setFlightMenuOpen(document.getElementById('flight-switcher-menu').hidden);
+        };
+        document.addEventListener('click', (event) => {
+            if (!event.target.closest('#flight-switcher')) setFlightMenuOpen(false);
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') setFlightMenuOpen(false);
+        });
+
         function formatMissionTitleText(spec) {
             const lw = spec?.launchWindow;
             if (lw?.localTimeLabel) {
@@ -5222,6 +5352,9 @@
         }
 
         function updateHeaderText() {
+            const launchInfoEl = document.getElementById('launch-info');
+            if (launchInfoEl) launchInfoEl.textContent = [currentEventLaunchInfo, currentEventLandingInfo].filter(Boolean).join('\n');
+            renderFlightSwitcher();
             document.getElementById('mission-title-text').textContent = formatMissionTitleText({
                 kind: currentEventKind,
                 launchWindow: currentEventLaunchWindow
@@ -5305,6 +5438,9 @@
             currentEventBrowserTitle = spec.browserTitle;
             currentEventLaunchWindow = spec.launchWindow || null;
             currentEventCountTimeMs = Number.isFinite(spec.countTimeMs) ? spec.countTimeMs : null;
+            currentEventCountdownRate = spec.countdownRate || 1;
+            currentEventLaunchInfo = spec.launchInfo || '';
+            currentEventLandingInfo = spec.landingInfo || '';
             currentEventFlightPath = spec.flightPath || null;
             currentEventLaunchSiteTimezone = `${spec.launchSiteTimezone || ''}`.trim();
             launchSiteTimeFormatter = null;
@@ -5914,12 +6050,13 @@
             if (paused && pausedSolarDateMs !== null) return pausedSolarDateMs;
             if (simStartReal !== null && solarSimStartDateMs !== null) {
                 const realElapsedMs = now - simStartReal;
-                // During the terminal countdown (count_time → start_date), run at 1x real time.
+                // During the terminal countdown (count_time → start_date), run at countdown_rate
+                // numbers per second (1x real time by default).
                 // Switch to the configured play speed once we cross the launch time.
                 if (currentEventCountTimeMs !== null && solarSimStartDateMs < currentEventStartMs) {
-                    const countdownRemainingMs = currentEventStartMs - solarSimStartDateMs;
+                    const countdownRemainingMs = (currentEventStartMs - solarSimStartDateMs) / currentEventCountdownRate;
                     if (realElapsedMs <= countdownRemainingMs) {
-                        return solarSimStartDateMs + realElapsedMs;
+                        return solarSimStartDateMs + realElapsedMs * currentEventCountdownRate;
                     }
                     return currentEventStartMs + (realElapsedMs - countdownRemainingMs) * speedMult;
                 }
@@ -7449,7 +7586,7 @@
                 (paused || scrubbing || scrubDay !== null || scrubSolarDateMs !== null || simStartReal === null)
                     ? 0
                     : inTerminalCountdown
-                    ? 1
+                    ? currentEventCountdownRate
                     : speedMult > 1
                     ? speedMult
                     : 1;

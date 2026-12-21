@@ -1,8 +1,9 @@
 {
   "defaultEventId": "starship16",
   "events": [
-    { "id": "starship16",  "label": "Starship Flight 16", "specFile": "starship16.yaml"    },
-    { "id": "shipV3",      "label": "Starship V3",        "specFile": "shipV3.yaml"        },
+    { "id": "starship16",  "label": "Starship Flight 16", "specFile": "starship16.yaml",   "flight": 16 },
+    { "id": "starship17",  "label": "Starship Flight 17", "specFile": "starship17.yaml",   "flight": 17 },
+    { "id": "shipV3",      "label": "Starship V3",        "specFile": "shipV3.yaml",       "flight": 12 },
     { "id": "starman2018",  "label": "Starman 2018",      "specFile": "starman2018.config" },
     { "id": "orion2026",   "label": "Orion 2026",         "specFile": "orion2026.yaml"     },
     { "id": "iss",         "label": "ISS 2030",           "specFile": "iss.yaml"           },

@@ -11,9 +11,13 @@ overview_label: Mission Overview
 overview_view: earth
 # Dec 21, 2026 live streams: NASASpaceflight, Everyday Astronaut, Spaceflight Now, What about it!?
 video_youtube_id: Mx-Z-yyhORk,fMIxeBzASrA,7A95TdC6PCg,yTaiv66Sm5k
-# Liftoff about 21:14 UTC after a hold at T-1:00, read from the live stream clocks (within about 30 seconds).
+# Actual liftoff: 3:14 PM CT / 21:14 UTC, Monday, December 21, 2026
 launch_time: 2026-12-21T21:14:00Z
-count_time: 2026-12-21T21:13:48Z
+# The countdown starts at the flight number (16) and runs 4 numbers per second
+count_time: 2026-12-21T21:13:44Z
+countdown_rate: 4
+launch_info: "Launched Monday, December 21, 2026 · 3:14 PM CT / 21:14 UTC"
+landing_info: "Ship catch planned Tuesday, December 22, 2026 · ~1:46 PM CT / 19:46 UTC (T+22:32, ~14 orbits)"
 start_date: 2026-12-21T21:14:00Z
 end_date: 2026-12-22T19:46:00Z
 launch_window:
